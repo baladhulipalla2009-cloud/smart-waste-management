@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Waste Management System</title>
+<style>
+:root{--bg:#f4ebdd;--peach:#f6b99c;--brown:#6b503b;--dark:#33271f;--cream:#fff9f2;--tan:#d7c3aa;--muted:#8a7562;--green:#64856a;--red:#b85c4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font:15px/1.5 system-ui,Arial,sans-serif}
+header{background:#eadbc8;padding:22px max(18px,calc((100% - 1050px)/2));border-bottom:1px solid var(--tan)}
+h1{margin:0;font-size:clamp(24px,4vw,34px)}.sub{color:var(--brown);margin-top:4px}
+.wrap{max-width:1050px;margin:auto;padding:18px}.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--brown);font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}button{border:0;border-radius:10px;padding:10px 14px;background:var(--brown);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e7d7c5;color:var(--dark);border:1px solid var(--tan)}button:hover{filter:brightness(.96)}
+.tab.active{background:var(--brown);color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:var(--cream);border:1px solid var(--tan);border-radius:15px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #6b503b0b}
+.label{color:var(--muted);font-size:13px}.big{font-size:29px;font-weight:750;margin:4px 0}
+h2{font-size:21px;margin:16px 0 10px}h3{margin:0 0 7px;font-size:16px}
+.bar{height:13px;border-radius:99px;background:#e8dfd4;overflow:hidden;margin:10px 0}.fill{height:100%;border-radius:99px;transition:width .25s}
+.badge{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;background:#e4eee4;color:#426b49}.badge.alert{background:#f6dfd8;color:#944333}
+input{width:100%;padding:12px;border:1px solid var(--tan);border-radius:10px;background:white;font:inherit;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.samples{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.notice{background:#eadbc8;border-radius:12px;padding:12px;color:var(--brown);margin:12px 0}
+.hidden{display:none}.log{padding:10px 0;border-bottom:1px solid #eadbc8}.muted{color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:520px){.wrap{padding:12px}.card{padding:13px}}
+</style></head><body>
+<header><div class="wrap" style="padding:0"><div class="row"><div><h1>♻ Smart Waste Management System</h1><div class="sub">AI-based segregation · IoT monitoring · Smart collection</div></div><span class="badge">DEMO MODE</span></div>
+<div class="status"><span>● System status: Online (simulation)</span><span>B.Tech CSE-AIML • Section 56</span></div></div></header>
+<main class="wrap">
+<nav>
+<button class="tab active" data-page="dashboard">Dashboard</button><button class="tab secondary" data-page="classify">Classify Waste</button><button class="tab secondary" data-page="bins">Smart Bins</button><button class="tab secondary" data-page="activity">Activity</button>
+</nav>
+<section id="dashboard">
+<h2>Dashboard overview</h2><div class="grid">
+<div class="card"><div class="label">Items classified</div><div class="big" id="total">0</div></div>
+<div class="card"><div class="label">Waste categories</div><div class="big">3</div></div>
+<div class="card"><div class="label">Collection alerts</div><div class="big" id="alertCount">0</div></div>
+<div class="card"><div class="label">System status</div><div class="big" style="font-size:23px">Online</div></div></div>
+<h2>Bin fill-level monitoring</h2><div id="dashBins"></div><div class="notice" id="notice">System online · Demo mode</div>
+</section>
+<section id="classify" class="hidden"><h2>Waste classification</h2><div class="card"><h3>Enter a waste item</h3><input id="wasteInput" value="banana peel" placeholder="e.g. banana peel"><div class="samples">
+<button class="secondary" data-sample="banana peel">🍌 Banana peel</button><button class="secondary" data-sample="plastic bottle">🧴 Plastic bottle</button><button class="secondary" data-sample="battery">🔋 Battery</button><button class="secondary" data-sample="paper">📄 Paper</button></div>
+<button id="identify">Identify waste</button><div class="notice" style="margin-top:14px"><div class="label">Classification result</div><strong id="result">Not classified yet</strong><div class="muted" id="resultNote">This demo uses sample keyword rules, not a trained camera AI model.</div></div></div></section>
+<section id="bins" class="hidden"><h2>Smart bin management</h2><div id="binCards"></div><p class="muted">Fill-level values are simulated; no physical sensors are connected.</p><button class="secondary" id="reset">Reset all bins</button></section>
+<section id="activity" class="hidden"><h2>Recent activity</h2><div class="card" id="logs"><span class="muted">No activity yet. Classify a waste item to see it here.</span></div><button class="secondary" id="clear">Clear history and reset bins</button></section>
+</main><footer>SMART WASTE MANAGEMENT SYSTEM · Software demonstration prototype</footer>
+<script>
+const bins=[{id:"wet",name:"Wet Waste",icon:"🍃",desc:"Food scraps, fruit and vegetable waste, garden waste",value:25,color:"#b58d65"},
+{id:"dry",name:"Dry / Recyclable",icon:"♻️",desc:"Paper, plastic, cardboard and metal",value:40,color:"#d99b75"},
+{id:"haz",name:"Hazardous Waste",icon:"⚠️",desc:"Batteries, chemicals and certain electronic waste",value:15,color:"#9c7959"}];
+let total=0,logs=[];
+const $=id=>document.getElementById(id);
+function alerts(){return bins.filter(b=>b.value>=80).length}
+function renderBins(target){$(target).innerHTML=bins.map(b=>`<div class="card"><div class="row"><h3>${b.icon} ${b.name}</h3><strong>${b.value}%</strong></div><div class="bar"><div class="fill" style="width:${b.value}%;background:${b.color}"></div></div><div class="row"><span class="muted">${b.desc}</span><span class="badge ${b.value>=80?'alert':''}">${b.value>=80?'Collection required':'Normal'}</span></div>${target==='binCards'?`<p><button class="secondary" onclick="collect('${b.id}')">Mark as collected</button></p>`:''}</div>`).join('')}
+function render(){renderBins('dashBins');renderBins('binCards');$('total').textContent=total;$('alertCount').textContent=alerts();$('notice').textContent=alerts()?`${alerts()} bin(s) need collection. Please arrange pickup.`:'All bins are below the collection threshold.';$('logs').innerHTML=logs.length?logs.map(x=>`<div class="log"><strong>${x.name}</strong><div>${x.category}</div><div class="muted">${x.time}</div></div>`).join(''):'<span class="muted">No activity yet. Classify a waste item to see it here.</span>'}
+function classify(raw){let s=raw.toLowerCase(),b=null,cat='';
+if(['banana','food','vegetable','fruit','peel','leaves','garden','leftover','bread'].some(x=>s.includes(x))){b=bins[0];cat='Wet waste'}
+else if(['plastic','paper','cardboard','metal','bottle','can','newspaper','glass','box'].some(x=>s.includes(x))){b=bins[1];cat='Dry / recyclable'}
+else if(['battery','chemical','paint','bulb','electronic','medicine','pesticide'].some(x=>s.includes(x))){b=bins[2];cat='Hazardous waste'}
+if(!raw.trim()||!b){$('result').textContent='Unrecognized – manual check required';$('resultNote').textContent='Try a sample item or verify the waste category manually.';return}
+b.value=Math.min(100,b.value+12);total++;logs.unshift({name:raw,category:cat,time:new Date().toLocaleTimeString()});logs=logs.slice(0,20);
+$('result').textContent=cat;$('resultNote').textContent=`Suggested compartment: ${b.name}. Simulated fill level increased by 12%.`;render()}
+function collect(id){let b=bins.find(x=>x.id===id);b.value=0;$('notice').textContent=`${b.name} marked as collected.`;render()}
+function reset(){bins.forEach(b=>b.value=0);total=0;logs=[];$('result').textContent='Not classified yet';$('resultNote').textContent='Demo has been reset.';render()}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(btn.dataset.page).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>{x.classList.remove('active');x.classList.add('secondary')});btn.classList.add('active');btn.classList.remove('secondary');render()}));
+document.querySelectorAll('[data-sample]').forEach(btn=>btn.addEventListener('click',()=>{$('wasteInput').value=btn.dataset.sample;classify(btn.dataset.sample)}));
+$('identify').addEventListener('click',()=>classify($('wasteInput').value));
+$('reset').addEventListener('click',reset);$('clear').addEventListener('click',reset);render();
+</script></body></html>
